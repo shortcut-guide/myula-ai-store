@@ -1,0 +1,243 @@
+{
+  "activations": [
+    {
+      "from": 165,
+      "participant": "web",
+      "to": 572,
+      "type": "frontend"
+    },
+    {
+      "from": 193,
+      "participant": "api",
+      "to": 572,
+      "type": "backend"
+    },
+    {
+      "from": 221,
+      "participant": "db",
+      "to": 344,
+      "type": "database"
+    },
+    {
+      "from": 277,
+      "participant": "rea",
+      "to": 316,
+      "type": "external"
+    },
+    {
+      "from": 421,
+      "participant": "pay",
+      "to": 460,
+      "type": "external"
+    },
+    {
+      "from": 533,
+      "participant": "storage",
+      "to": 544,
+      "type": "cloud"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "items": [
+        "審査中は公開しない、タイムアウト時は審査中のまま再投入可能",
+        "差戻しは理由コード付きで出品者へ返す"
+      ],
+      "title": "審査フロー"
+    },
+    {
+      "dot": "rose",
+      "items": [
+        "冪等キーで再送・二重購入を防止、購入済み再購入は 409",
+        "決済未完了の注文からダウンロードはできない (403)"
+      ],
+      "title": "購入フロー"
+    }
+  ],
+  "diagram_type": "sequence",
+  "messages": [
+    {
+      "from": "seller",
+      "id": "m1",
+      "label": "出品を作成",
+      "to": "web",
+      "variant": "default",
+      "y": 170
+    },
+    {
+      "from": "web",
+      "id": "m2",
+      "label": "POST /assets (下書き)",
+      "to": "api",
+      "variant": "emphasis",
+      "y": 198
+    },
+    {
+      "from": "api",
+      "id": "m3",
+      "label": "下書き保存",
+      "to": "db",
+      "variant": "default",
+      "y": 226
+    },
+    {
+      "from": "web",
+      "id": "m4",
+      "label": "POST /assets/{id}/submit",
+      "to": "api",
+      "variant": "emphasis",
+      "y": 254
+    },
+    {
+      "from": "api",
+      "id": "m5",
+      "label": "審査投入 (非同期)",
+      "to": "rea",
+      "variant": "dashed",
+      "y": 282
+    },
+    {
+      "from": "rea",
+      "id": "m6",
+      "label": "審査結果 (合格/差戻し)",
+      "to": "api",
+      "variant": "return",
+      "y": 310
+    },
+    {
+      "from": "api",
+      "id": "m7",
+      "label": "合格なら公開へ遷移",
+      "to": "db",
+      "variant": "default",
+      "y": 338
+    },
+    {
+      "from": "seller",
+      "id": "m8",
+      "label": "購入する",
+      "to": "web",
+      "variant": "default",
+      "y": 370
+    },
+    {
+      "from": "web",
+      "id": "m9",
+      "label": "POST /orders (冪等キー)",
+      "to": "api",
+      "variant": "emphasis",
+      "y": 398
+    },
+    {
+      "from": "api",
+      "id": "m10",
+      "label": "決済を実行",
+      "to": "pay",
+      "variant": "security",
+      "y": 426
+    },
+    {
+      "from": "pay",
+      "id": "m11",
+      "label": "決済完了 Webhook",
+      "to": "api",
+      "variant": "return",
+      "y": 454
+    },
+    {
+      "from": "api",
+      "id": "m12",
+      "label": "注文確定・ライセンス発行",
+      "to": "db",
+      "variant": "default",
+      "y": 482
+    },
+    {
+      "from": "web",
+      "id": "m13",
+      "label": "GET /purchases/{id}/download",
+      "to": "api",
+      "variant": "emphasis",
+      "y": 510
+    },
+    {
+      "from": "api",
+      "id": "m14",
+      "label": "署名付きURL発行",
+      "to": "storage",
+      "variant": "dashed",
+      "y": 538
+    },
+    {
+      "from": "api",
+      "id": "m15",
+      "label": "200 URL (短命)",
+      "to": "web",
+      "variant": "return",
+      "y": 566
+    }
+  ],
+  "meta": {
+    "output": "api-flow.html",
+    "quality_profile": "showcase",
+    "title": "出品→REA審査→公開 / 購入→決済→ダウンロード"
+  },
+  "participants": [
+    {
+      "id": "seller",
+      "label": "出品者/購入者",
+      "sublabel": "利用者",
+      "type": "external"
+    },
+    {
+      "id": "web",
+      "label": "Web",
+      "sublabel": "画面",
+      "type": "frontend"
+    },
+    {
+      "id": "api",
+      "label": "API",
+      "sublabel": "/api/v1",
+      "type": "backend"
+    },
+    {
+      "id": "db",
+      "label": "DB",
+      "sublabel": "正本",
+      "type": "database"
+    },
+    {
+      "id": "rea",
+      "label": "REA",
+      "sublabel": "自動解析",
+      "type": "external"
+    },
+    {
+      "id": "pay",
+      "label": "決済",
+      "sublabel": "事業者 (UNC)",
+      "type": "external"
+    },
+    {
+      "id": "storage",
+      "label": "保管",
+      "sublabel": "署名URL",
+      "type": "cloud"
+    }
+  ],
+  "schema_version": 1,
+  "segments": [
+    {
+      "from": 160,
+      "label": "出品と審査",
+      "to": 350
+    },
+    {
+      "from": 360,
+      "label": "購入とダウンロード",
+      "to": 580
+    }
+  ]
+}
