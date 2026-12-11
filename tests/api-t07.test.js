@@ -1,0 +1,6 @@
+import {test} from "node:test"; import assert from "node:assert/strict"; import {setup} from "./helpers.js";
+test("API-T07 署名不正401・結果で遷移・再送冪等・タイムアウトはin_review保持",()=>{ const {app,sToken}=setup(); const a=app.assets.create(sToken,{title:"t",priceAmount:100}); app.assets.completeUpload(sToken,a.id,{storageKey:"k7",fileName:"a.zip",content:"x"}); const sub=app.reviews.submit(sToken,a.id);
+ assert.throws(()=>app.reviews.callback({reviewId:sub.reviewId,verdict:"approved"},"bad"),e=>e.status===401);
+ const sig=app.reviews.sign(sub.reviewId,"approved"); assert.equal(app.reviews.callback({reviewId:sub.reviewId,verdict:"approved"},sig).assetStatus,"published");
+ assert.equal(app.reviews.callback({reviewId:sub.reviewId,verdict:"approved"},sig).alreadyProcessed,true);
+ const b=app.assets.create(sToken,{title:"t2",priceAmount:100}); app.assets.completeUpload(sToken,b.id,{storageKey:"k7b",fileName:"a.zip",content:"x"}); const sub2=app.reviews.submit(sToken,b.id); const job=[...app.store.tables.reviewJobs.values()].find(j=>j.publicId===sub2.reviewId); const stuck=app.reviews.checkTimeouts(Date.now()+31*60*1000); assert.ok(stuck.some(s=>s.reviewId===sub2.reviewId)); assert.equal(app.reviews.statusOf(app.assets.owned(sToken,b.id).p).status,"in_review"); });

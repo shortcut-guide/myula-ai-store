@@ -1,0 +1,4 @@
+-- DB-T15 audit_logs / outbox_events / idempotency_keys（監査は追記専用）
+CREATE TABLE audit_logs (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, actor_id BIGINT REFERENCES users(id) ON DELETE SET NULL, action VARCHAR(80) NOT NULL, target_type VARCHAR(64) NOT NULL, target_id BIGINT, metadata JSONB NOT NULL DEFAULT '{}', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE outbox_events (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, event_type VARCHAR(80) NOT NULL, aggregate_type VARCHAR(64) NOT NULL, aggregate_id BIGINT NOT NULL, payload JSONB NOT NULL DEFAULT '{}', published_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE idempotency_keys (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, actor_id BIGINT NOT NULL, key VARCHAR(128) NOT NULL, request_hash CHAR(64) NOT NULL, response_status INT, expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE (actor_id, key));

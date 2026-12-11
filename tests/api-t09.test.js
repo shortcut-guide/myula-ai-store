@@ -1,0 +1,2 @@
+import {test} from "node:test"; import assert from "node:assert/strict"; import {setup, publishedAsset} from "./helpers.js";
+test("API-T09 冪等で二重注文なし・自分購入422・価格はサーバ側",()=>{ const {app,sToken,bToken}=setup(); const a=publishedAsset(app,sToken,1500); const o1=app.orders.create(bToken,{assetId:a.id,priceAmount:1},"k-a"); const o2=app.orders.create(bToken,{assetId:a.id},"k-a"); assert.equal(o1.id,o2.id); assert.equal(o1.totalAmount,1500); assert.throws(()=>app.orders.create(sToken,{assetId:a.id},"k-b"),e=>e.code==="CANNOT_BUY_OWN"); });

@@ -1,0 +1,4 @@
+-- DB-T14 product_reviews / favorites
+CREATE TABLE product_reviews (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, public_id UUID NOT NULL DEFAULT gen_random_uuid(), product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE, buyer_id BIGINT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5), body TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), version INT NOT NULL DEFAULT 0, UNIQUE (product_id, buyer_id));
+CREATE TABLE favorites (user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE, product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (user_id, product_id));
+CREATE INDEX idx_reviews_product_created ON product_reviews (product_id, created_at DESC);
