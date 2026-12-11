@@ -1,0 +1,5 @@
+-- DB-T10 orders / order_items
+CREATE TABLE orders (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, public_id UUID NOT NULL DEFAULT gen_random_uuid(), buyer_id BIGINT NOT NULL REFERENCES users(id) ON DELETE RESTRICT, status VARCHAR(24) NOT NULL DEFAULT 'pending_payment' CHECK (status IN ('pending_payment','paid','payment_failed','cancelled','refunded','partially_refunded')), total_amount NUMERIC(14,2) NOT NULL, currency CHAR(3) NOT NULL DEFAULT 'JPY', idempotency_key VARCHAR(128), created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), version INT NOT NULL DEFAULT 0, UNIQUE (buyer_id, idempotency_key));
+CREATE TABLE order_items (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE, product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE RESTRICT, price_amount NUMERIC(14,2) NOT NULL, currency CHAR(3) NOT NULL DEFAULT 'JPY', title_snapshot VARCHAR(200) NOT NULL, UNIQUE (order_id, product_id));
+CREATE INDEX idx_orders_buyer_created ON orders (buyer_id, created_at DESC);
+CREATE INDEX idx_orders_status_created ON orders (status, created_at);

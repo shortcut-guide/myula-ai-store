@@ -1,0 +1,5 @@
+-- DB-T06 product_versions / product_files
+CREATE TABLE product_versions (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, public_id UUID NOT NULL DEFAULT gen_random_uuid(), product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE, version_no INT NOT NULL, changelog TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), version INT NOT NULL DEFAULT 0, UNIQUE (product_id, version_no));
+CREATE TABLE product_files (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, public_id UUID NOT NULL DEFAULT gen_random_uuid(), version_id BIGINT NOT NULL REFERENCES product_versions(id) ON DELETE CASCADE, storage_key VARCHAR(512) NOT NULL UNIQUE, sha256 CHAR(64) NOT NULL, size_bytes BIGINT NOT NULL CHECK (size_bytes >= 0), mime_type VARCHAR(127), created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), version INT NOT NULL DEFAULT 0);
+CREATE INDEX idx_files_version ON product_files (version_id);
+CREATE INDEX idx_files_sha ON product_files (sha256);

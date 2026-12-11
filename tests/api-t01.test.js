@@ -1,0 +1,5 @@
+import {test} from "node:test"; import assert from "node:assert/strict";
+import { ok, errorBody } from "../src/common/response.js"; import { paginate, validateSort } from "../src/common/pagination.js"; import { IdempotencyStore } from "../src/common/idempotency.js"; import { ApiError } from "../src/common/errors.js";
+test("API-T01 成功/エラー共通形式",()=>{ assert.ok(ok({a:1}).meta.requestId); const e=errorBody(new ApiError(400,"VALIDATION_ERROR","bad")); assert.equal(e.error.code,"VALIDATION_ERROR"); });
+test("API-T01 ページネーション上限100・hasNext",()=>{ const items=Array.from({length:250},(_,i)=>i); const r=paginate(items,{page:1,limit:500}); assert.equal(r.items.length,100); assert.equal(r.pagination.hasNext,true); assert.throws(()=>validateSort("unknown"),/未知のソート/); });
+test("API-T01 冪等: 同キー同本文は再実行しない・異本文は409",()=>{ const s=new IdempotencyStore(); let n=0; const fn=()=>++n; assert.equal(s.execute(1,"k",{a:1},fn),1); assert.equal(s.execute(1,"k",{a:1},fn),1); assert.throws(()=>s.execute(1,"k",{a:2},fn),e=>e.status===409); });

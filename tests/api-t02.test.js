@@ -1,0 +1,3 @@
+import {test} from "node:test"; import assert from "node:assert/strict"; import {setup} from "./helpers.js";
+test("API-T02 登録→ログイン→me→ログアウト",()=>{ const {app,bToken}=setup(); assert.equal(app.auth.me(bToken).displayName,"購入者"); app.auth.logout(bToken); assert.throws(()=>app.auth.me(bToken),e=>e.status===401); });
+test("API-T02 重複メール409・誤認証は理由を漏らさず401・平文を返さない",()=>{ const {app}=setup(); assert.throws(()=>app.auth.register({email:"BUYER@example.com",password:"password123",displayName:"x"}),e=>e.code==="EMAIL_TAKEN"); assert.throws(()=>app.auth.login({email:"buyer@example.com",password:"wrongpass"}),e=>e.code==="INVALID_CREDENTIALS"); assert.ok(!JSON.stringify(app.auth.me(app.auth.login({email:"buyer@example.com",password:"password123"}).token)).includes("password")); });

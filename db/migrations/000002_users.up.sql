@@ -1,0 +1,3 @@
+-- DB-T02 users
+CREATE TABLE users (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, public_id UUID NOT NULL DEFAULT gen_random_uuid(), email CITEXT NOT NULL UNIQUE, display_name VARCHAR(80) NOT NULL, password_hash TEXT NOT NULL, status VARCHAR(24) NOT NULL DEFAULT 'active' CHECK (status IN ('active','suspended','deleted')), role VARCHAR(24) NOT NULL DEFAULT 'user' CHECK (role IN ('user','admin')), created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), version INT NOT NULL DEFAULT 0, deleted_at TIMESTAMPTZ);
+CREATE INDEX idx_users_status_created ON users (status, created_at);

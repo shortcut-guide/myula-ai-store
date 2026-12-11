@@ -1,0 +1,12 @@
+{
+  "name": "myula-ai-store",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AIアセット販売ストア（審査制・REA自動解析・ユーザー追加ジャンル）",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "node src/server.js"
+  },
+  "engines": { "node": ">=20" }
+}

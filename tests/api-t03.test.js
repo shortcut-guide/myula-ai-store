@@ -1,0 +1,2 @@
+import {test} from "node:test"; import assert from "node:assert/strict"; import {setup} from "./helpers.js";
+test("API-T03 公開プロフィールは非公開項目を含まない・部分更新が即時反映",()=>{ const {app,seller,bToken}=setup(); const pub=app.profiles.publicProfile(seller.id); assert.ok(!("email" in pub)); const upd=app.profiles.updateMyProfile(bToken,{bio:"よろしく"}); assert.equal(upd.bio,"よろしく"); assert.equal(app.profiles.myProfile(bToken).bio,"よろしく"); });
