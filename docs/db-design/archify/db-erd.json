@@ -1,0 +1,929 @@
+{
+ "schema_version": 1,
+ "diagram_type": "erd",
+ "meta": {
+  "title": "myula-ai-store DB ERD",
+  "locale": "en",
+  "output": "db-erd.html",
+  "quality_profile": "standard",
+  "legend": {
+   "mode": "hidden"
+  },
+  "viewBox": [
+   1800,
+   1200
+  ]
+ },
+ "layout": {
+  "mode": "grid",
+  "gapX": 72,
+  "gapY": 38
+ },
+ "entities": [
+  {
+   "id": "users",
+   "label": "users",
+   "tag": "accounts",
+   "row": 0,
+   "col": 0,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "public_id",
+     "type": "uuid",
+     "key": "uk"
+    },
+    {
+     "name": "email",
+     "type": "citext",
+     "key": "uk"
+    },
+    {
+     "name": "status",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz"
+    }
+   ]
+  },
+  {
+   "id": "user_identities",
+   "label": "user_identities",
+   "tag": "accounts",
+   "row": 0,
+   "col": 1,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "users.id"
+    },
+    {
+     "name": "provider",
+     "type": "varchar(32)"
+    },
+    {
+     "name": "provider_subject",
+     "type": "varchar(191)",
+     "key": "uk"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz"
+    }
+   ],
+   "width": 270
+  },
+  {
+   "id": "genres",
+   "label": "genres",
+   "tag": "catalog",
+   "row": 1,
+   "col": 0,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "slug",
+     "type": "varchar(80)",
+     "key": "uk"
+    },
+    {
+     "name": "name",
+     "type": "varchar(120)"
+    },
+    {
+     "name": "status",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "created_by",
+     "type": "bigint",
+     "key": "fk",
+     "references": "users.id"
+    }
+   ]
+  },
+  {
+   "id": "products",
+   "label": "products",
+   "tag": "catalog",
+   "row": 1,
+   "col": 1,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "public_id",
+     "type": "uuid",
+     "key": "uk"
+    },
+    {
+     "name": "seller_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "users.id"
+    },
+    {
+     "name": "title",
+     "type": "varchar(200)"
+    },
+    {
+     "name": "status",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "current_version_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "product_versions.id"
+    }
+   ]
+  },
+  {
+   "id": "product_files",
+   "label": "product_files",
+   "tag": "catalog",
+   "row": 1,
+   "col": 2,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "products.id"
+    },
+    {
+     "name": "storage_key",
+     "type": "varchar(512)",
+     "key": "uk"
+    },
+    {
+     "name": "sha256",
+     "type": "char(64)"
+    },
+    {
+     "name": "size_bytes",
+     "type": "bigint"
+    }
+   ]
+  },
+  {
+   "id": "product_versions",
+   "label": "product_versions",
+   "tag": "catalog",
+   "row": 1,
+   "col": 3,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "products.id"
+    },
+    {
+     "name": "version_no",
+     "type": "int",
+     "key": "uk"
+    },
+    {
+     "name": "changelog",
+     "type": "text"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz"
+    }
+   ]
+  },
+  {
+   "id": "product_genres",
+   "label": "product_genres",
+   "tag": "catalog",
+   "row": 1,
+   "col": 4,
+   "attributes": [
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "key": "pk",
+     "references": "products.id"
+    },
+    {
+     "name": "genre_id",
+     "type": "bigint",
+     "key": "pk",
+     "references": "genres.id"
+    },
+    {
+     "name": "is_primary",
+     "type": "boolean"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz"
+    }
+   ]
+  },
+  {
+   "id": "price_history",
+   "label": "price_history",
+   "tag": "pricing",
+   "row": 2,
+   "col": 0,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "products.id"
+    },
+    {
+     "name": "amount",
+     "type": "numeric(14,2)"
+    },
+    {
+     "name": "currency",
+     "type": "char(3)"
+    },
+    {
+     "name": "effective_from",
+     "type": "timestamptz"
+    }
+   ]
+  },
+  {
+   "id": "review_jobs",
+   "label": "review_jobs",
+   "tag": "rea-review",
+   "row": 2,
+   "col": 1,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "products.id"
+    },
+    {
+     "name": "version_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "product_versions.id"
+    },
+    {
+     "name": "status",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "attempt",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "id": "review_results",
+   "label": "review_results",
+   "tag": "rea-review",
+   "row": 2,
+   "col": 2,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "job_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "review_jobs.id"
+    },
+    {
+     "name": "verdict",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "score",
+     "type": "numeric(5,2)"
+    },
+    {
+     "name": "reasons",
+     "type": "jsonb"
+    }
+   ]
+  },
+  {
+   "id": "orders",
+   "label": "orders",
+   "tag": "commerce",
+   "row": 3,
+   "col": 0,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "public_id",
+     "type": "uuid",
+     "key": "uk"
+    },
+    {
+     "name": "buyer_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "users.id"
+    },
+    {
+     "name": "status",
+     "type": "varchar(24)"
+    },
+    {
+     "name": "idempotency_key",
+     "type": "varchar(128)",
+     "key": "uk"
+    },
+    {
+     "name": "total_amount",
+     "type": "numeric(14,2)"
+    }
+   ]
+  },
+  {
+   "id": "order_items",
+   "label": "order_items",
+   "tag": "commerce",
+   "row": 3,
+   "col": 1,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "order_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "orders.id"
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "products.id"
+    },
+    {
+     "name": "price_amount",
+     "type": "numeric(14,2)"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz"
+    }
+   ]
+  },
+  {
+   "id": "payments",
+   "label": "payments",
+   "tag": "commerce",
+   "row": 3,
+   "col": 2,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "order_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "orders.id"
+    },
+    {
+     "name": "provider",
+     "type": "varchar(32)"
+    },
+    {
+     "name": "provider_payment_id",
+     "type": "varchar(191)",
+     "key": "uk"
+    },
+    {
+     "name": "status",
+     "type": "varchar(24)"
+    }
+   ],
+   "width": 270
+  },
+  {
+   "id": "refunds",
+   "label": "refunds",
+   "tag": "commerce",
+   "row": 3,
+   "col": 3,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "payment_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "payments.id"
+    },
+    {
+     "name": "provider_refund_id",
+     "type": "varchar(191)",
+     "key": "uk"
+    },
+    {
+     "name": "amount",
+     "type": "numeric(14,2)"
+    },
+    {
+     "name": "status",
+     "type": "varchar(24)"
+    }
+   ],
+   "width": 270
+  },
+  {
+   "id": "licenses",
+   "label": "licenses",
+   "tag": "entitlement",
+   "row": 4,
+   "col": 0,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "buyer_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "users.id"
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "products.id"
+    },
+    {
+     "name": "order_item_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "order_items.id"
+    },
+    {
+     "name": "status",
+     "type": "varchar(24)"
+    }
+   ]
+  },
+  {
+   "id": "download_tokens",
+   "label": "download_tokens",
+   "tag": "entitlement",
+   "row": 4,
+   "col": 1,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "license_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "licenses.id"
+    },
+    {
+     "name": "token_hash",
+     "type": "char(64)",
+     "key": "uk"
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamptz"
+    },
+    {
+     "name": "used_count",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "id": "payouts",
+   "label": "payouts",
+   "tag": "commerce",
+   "row": 3,
+   "col": 4,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "seller_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "users.id"
+    },
+    {
+     "name": "amount",
+     "type": "numeric(14,2)"
+    },
+    {
+     "name": "currency",
+     "type": "char(3)"
+    },
+    {
+     "name": "status",
+     "type": "varchar(24)"
+    }
+   ]
+  },
+  {
+   "id": "product_reviews",
+   "label": "product_reviews",
+   "tag": "social",
+   "row": 2,
+   "col": 3,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "products.id"
+    },
+    {
+     "name": "buyer_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "users.id"
+    },
+    {
+     "name": "rating",
+     "type": "smallint"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz"
+    }
+   ]
+  },
+  {
+   "id": "favorites",
+   "label": "favorites",
+   "tag": "social",
+   "row": 2,
+   "col": 4,
+   "attributes": [
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "key": "pk",
+     "references": "users.id"
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "key": "pk",
+     "references": "products.id"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz"
+    }
+   ]
+  },
+  {
+   "id": "audit_logs",
+   "label": "audit_logs",
+   "tag": "platform",
+   "row": 4,
+   "col": 2,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "actor_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "users.id"
+    },
+    {
+     "name": "action",
+     "type": "varchar(80)"
+    },
+    {
+     "name": "target_type",
+     "type": "varchar(64)"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz"
+    }
+   ]
+  },
+  {
+   "id": "outbox_events",
+   "label": "outbox_events",
+   "tag": "platform",
+   "row": 4,
+   "col": 3,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "event_type",
+     "type": "varchar(80)"
+    },
+    {
+     "name": "aggregate_id",
+     "type": "bigint"
+    },
+    {
+     "name": "payload",
+     "type": "jsonb"
+    },
+    {
+     "name": "published_at",
+     "type": "timestamptz"
+    }
+   ]
+  },
+  {
+   "id": "idempotency_keys",
+   "label": "idempotency_keys",
+   "tag": "platform",
+   "row": 4,
+   "col": 4,
+   "attributes": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "key": "pk"
+    },
+    {
+     "name": "actor_id",
+     "type": "bigint",
+     "key": "fk",
+     "references": "users.id"
+    },
+    {
+     "name": "key",
+     "type": "varchar(128)",
+     "key": "uk"
+    },
+    {
+     "name": "request_hash",
+     "type": "char(64)"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz"
+    }
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "id": "genres_created_by",
+   "from": "genres",
+   "to": "users",
+   "label": "created by",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "identities_user",
+   "from": "user_identities",
+   "to": "users",
+   "label": "belongs to",
+   "fromCardinality": "many",
+   "toCardinality": "one",
+   "labelDy": 92
+  },
+  {
+   "id": "products_seller",
+   "from": "products",
+   "to": "users",
+   "label": "sold by",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "files_product",
+   "from": "product_files",
+   "to": "products",
+   "label": "files of",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "versions_product",
+   "from": "product_versions",
+   "to": "products",
+   "label": "versions of",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "pg_product",
+   "from": "product_genres",
+   "to": "products",
+   "label": "tagged",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "pg_genre",
+   "from": "product_genres",
+   "to": "genres",
+   "label": "tags",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "price_product",
+   "from": "price_history",
+   "to": "products",
+   "label": "priced",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "jobs_product",
+   "from": "review_jobs",
+   "to": "products",
+   "label": "reviewed",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "results_job",
+   "from": "review_results",
+   "to": "review_jobs",
+   "label": "result of",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "orders_buyer",
+   "from": "orders",
+   "to": "users",
+   "label": "placed by",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "items_order",
+   "from": "order_items",
+   "to": "orders",
+   "label": "contains",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "items_product",
+   "from": "order_items",
+   "to": "products",
+   "label": "snapshot of",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "payments_order",
+   "from": "payments",
+   "to": "orders",
+   "label": "pays",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "refunds_payment",
+   "from": "refunds",
+   "to": "payments",
+   "label": "refunds",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "licenses_buyer",
+   "from": "licenses",
+   "to": "users",
+   "label": "owned by",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "licenses_item",
+   "from": "licenses",
+   "to": "order_items",
+   "label": "granted by",
+   "fromCardinality": "one",
+   "toCardinality": "one"
+  },
+  {
+   "id": "tokens_license",
+   "from": "download_tokens",
+   "to": "licenses",
+   "label": "issues",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "payouts_seller",
+   "from": "payouts",
+   "to": "users",
+   "label": "paid to",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "reviews_product",
+   "from": "product_reviews",
+   "to": "products",
+   "label": "rates",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "favorites_user",
+   "from": "favorites",
+   "to": "users",
+   "label": "marks",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  },
+  {
+   "id": "favorites_product",
+   "from": "favorites",
+   "to": "products",
+   "label": "marked",
+   "fromCardinality": "many",
+   "toCardinality": "one"
+  }
+ ]
+}
