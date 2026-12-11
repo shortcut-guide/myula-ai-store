@@ -4,6 +4,7 @@ import { sha256 } from "../common/hash.js";
 // API-T05 / DB-T05〜T08: 出品CRUD・版・ファイル・価格履歴・ジャンル紐付け
 const TRANSITIONS={ draft:["in_review","archived"], in_review:["published","rejected"], rejected:["in_review","archived"], published:["suspended","archived","in_review"], suspended:["published","archived"], archived:[] };
 export function createAssetService(store, auth, genres){
+  const pendingUploads=new Map(); // storageKey -> {productId, fileName, sizeBytes}（requestUploadで発行した申し込み）
   const pub=(p)=>{ const price=store.tables.prices.find(r=>r.productId===p.id && !r.effectiveTo);
     return { id:p.publicId, sellerId:p.sellerPublicId, title:p.title, description:p.description, status:p.status,
       priceAmount: price? Number(price.amount): null, currency:"JPY", genreIds: store.tables.productGenres.filter(r=>r.productId===p.id).map(r=>r.genrePublicId),
@@ -29,7 +30,7 @@ export function createAssetService(store, auth, genres){
     listMine(token){ const u=auth.requireUser(token); return [...store.tables.products.values()].filter(p=>p.sellerId===u.id).map(pub); },
     getOwner(token, id){ return pub(this.owned(token,id).p); },
     update(token,id,patch){ const {p}=this.owned(token,id);
-      if(patch.title!==undefined) p.title=String(patch.title);
+      if(patch.title!==undefined){ if(!String(patch.title).trim()) throw badRequest("タイトルが必要です"); p.title=String(patch.title).trim(); }
       if(patch.description!==undefined) p.description=String(patch.description);
       if(patch.priceAmount!==undefined){ if(!Number.isInteger(patch.priceAmount)||patch.priceAmount<0) throw badRequest("価格は0以上の整数です");
         const cur=store.tables.prices.find(r=>r.productId===p.id&&!r.effectiveTo); if(cur) cur.effectiveTo=new Date().toISOString();
@@ -39,7 +40,6 @@ export function createAssetService(store, auth, genres){
       store.touch(p); return pub(p); },
     remove(token,id){ const {p}=this.owned(token,id); if(p.status!=="draft") throw conflict("ONLY_DRAFT_DELETABLE","削除できるのは下書きのみです"); store.tables.products.delete(p.id); },
     addVersion(token,id){ const {p}=this.owned(token,id);
-      if([...store.tables.versions.values()].some(v=>v.productId===p.id&&v.versionNo===999)) throw conflict("VERSION_DUPLICATE","版番号が重複しています");
       const no=Math.max(0,...[...store.tables.versions.values()].filter(v=>v.productId===p.id).map(v=>v.versionNo))+1;
       const v={id:store.nextId(),...store.base(),productId:p.id,versionNo:no,changelog:""};
       store.tables.versions.set(v.id,v); p.currentVersionId=v.id; return {versionNo:no}; },
@@ -52,13 +52,28 @@ export function createAssetService(store, auth, genres){
       if(!config.uploadAllowedExt.includes(ext)) throw badRequest(`許可されていない拡張子です: ${ext}`);
       if(!(sizeBytes>0)||sizeBytes>config.uploadMaxBytes) throw badRequest("ファイル容量が上限を超えています");
       const storageKey=`uploads/${p.publicId}/${Date.now()}-${fileName}`;
+      pendingUploads.set(storageKey,{productId:p.id, fileName:String(fileName), sizeBytes});
       return { uploadUrl:`mock-signed://upload/${storageKey}`, storageKey, expiresAt:new Date(Date.now()+15*60*1000).toISOString() };
     },
-    completeUpload(token,id,{storageKey,fileName,content}){ const {p}=this.owned(token,id);
-      if([...store.tables.files.values()].some(f=>f.storageKey===storageKey)) throw conflict("STORAGE_KEY_TAKEN","同じ保管キーは再登録できません");
+    completeUpload(token,id,{storageKey,fileName,content,sizeBytes,declaredSha256,sha256:declaredShaAlias}){ const {p}=this.owned(token,id);
+      // 完了登録でも申し込み時と同じ検証を繰り返す（弱い方の口を作らない）
+      const ext="."+(String(fileName??"").split(".").pop()??"").toLowerCase();
+      if(!config.uploadAllowedExt.includes(ext)) throw badRequest(`許可されていない拡張子です: ${ext}`);
       const data=String(content??"");
-      const f={id:store.nextId(),...store.base(),versionId:p.currentVersionId,storageKey,fileName,sha256:sha256(data),sizeBytes:Buffer.byteLength(data),declaredSha256:null};
-      store.tables.files.set(f.id,f); return { fileId:f.publicId, sha256:f.sha256, sizeBytes:f.sizeBytes }; },
+      const actualSize=Buffer.byteLength(data);
+      if(!(actualSize>0)||actualSize>config.uploadMaxBytes) throw badRequest("ファイル容量が上限を超えています");
+      // 申告値があれば実物と照合する（申告だけを信じて登録しない）
+      if(sizeBytes!==undefined && Number(sizeBytes)!==actualSize) throw badRequest("申告されたファイル容量が実物と一致しません");
+      const actualSha=sha256(data); const declared=declaredSha256??declaredShaAlias;
+      if(declared!==undefined && declared!==null && String(declared)!==actualSha) throw badRequest("申告されたファイルの指紋（SHA-256）が実物と一致しません");
+      // 申し込みで発行したキーなら、申し込んだ内容（商品・ファイル名・容量）と一致しなければならない
+      const pending=pendingUploads.get(storageKey);
+      if(pending && (pending.productId!==p.id || pending.fileName!==String(fileName) || Number(pending.sizeBytes)!==actualSize))
+        throw badRequest("アップロード申し込みの内容と完了登録の内容が一致しません");
+      if([...store.tables.files.values()].some(f=>f.storageKey===storageKey)) throw conflict("STORAGE_KEY_TAKEN","同じ保管キーは再登録できません");
+      const f={id:store.nextId(),...store.base(),versionId:p.currentVersionId,storageKey,fileName,sha256:actualSha,sizeBytes:actualSize,declaredSha256:declared??null};
+      store.tables.files.set(f.id,f); pendingUploads.delete(storageKey);
+      return { fileId:f.publicId, sha256:f.sha256, sizeBytes:f.sizeBytes }; },
     filesOf(p){ return [...store.tables.files.values()].filter(f=>f.versionId===p.currentVersionId); },
     currentPrice(p){ const r=store.tables.prices.find(r=>r.productId===p.id&&!r.effectiveTo); return r?Number(r.amount):0; },
   };

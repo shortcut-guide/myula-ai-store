@@ -10,4 +10,7 @@ export const config = {
   uploadAllowedExt: [".zip",".json",".md",".txt",".png"],
   paginationDefault: 20, paginationMax: 100,
   reaSecret: "dev-only-rea-secret", paymentSecret: "dev-only-payment-secret",
+  loginMaxAttempts: 5, // API-T02: 失敗回数の上限（窓とセットで使う）
+  loginAttemptWindowMs: 15*60*1000, // API-T02: この時間が過ぎたら失敗回数を数え直す（恒久ロックにしない）
+  sessionTtlMs: 24*60*60*1000, // API-T02: セッション有効期限
 };

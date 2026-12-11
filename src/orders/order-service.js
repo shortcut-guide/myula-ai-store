@@ -1,6 +1,6 @@
 import { conflict, notFound, unprocessable } from "../common/errors.js";
 // API-T09 / DB-T10: 注文。冪等キー必須、価格はサーバ側現在価格で確定、状態遷移ガード
-const TRANSITIONS={ pending_payment:["paid","payment_failed","cancelled"], paid:["refunded","partially_refunded"], payment_failed:["pending_payment","cancelled"], partially_refunded:["refunded"], cancelled:[], refunded:[] };
+const TRANSITIONS={ pending_payment:["paid","payment_failed","cancelled"], paid:["refunded","partially_refunded"], payment_failed:["pending_payment","cancelled"], partially_refunded:["refunded","partially_refunded"], cancelled:[], refunded:[] };
 export function createOrderService(store, auth, assets, idem){
   const pub=(o)=>({ id:o.publicId, buyerId:o.buyerPublicId, status:o.status, totalAmount:o.totalAmount, currency:o.currency,
     feeRate:o.feeRate, items: store.tables.orderItems.filter(i=>i.orderId===o.id).map(i=>({assetId:i.productPublicId,title:i.titleSnapshot,priceAmount:i.priceAmount})) });

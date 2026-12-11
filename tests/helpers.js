@@ -10,7 +10,7 @@ export function publishedAsset(app, sToken, price=1000){
   const a=app.assets.create(sToken,{title:"時短プロンプト集",description:"業務を短縮する",priceAmount:price});
   app.assets.completeUpload(sToken,a.id,{storageKey:`k-${a.id}`,fileName:"pack.zip",content:"asset-bytes"});
   const sub=app.reviews.submit(sToken,a.id);
-  app.reviews.callback({reviewId:sub.reviewId,verdict:"approved",reasons:[],summary:"ok"}, app.reviews.sign(sub.reviewId,"approved"));
+  app.reviews.callback({reviewId:sub.reviewId,verdict:"approved",reasons:[],summary:"ok"}, app.reviews.sign(sub.reviewId,"approved",[],"ok"));
   return app.catalog.detail(a.id);
 }
 export function buyAndPay(app, bToken, assetId, key="key-1"){

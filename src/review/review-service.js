@@ -22,8 +22,10 @@ export function createReviewService(store, auth, assets, rea){
       return { status:"in_review", reviewId:job.publicId, attempt }; },
     withdraw(token,id){ const {p}=assets.owned(token,id); assets.transition(p,"archived"); return assets.pub(p); },
     callback({reviewId, verdict, reasons=[], summary=""}, signature){
-      const payload=`${reviewId}.${verdict}`;
+      const payload=`${reviewId}.${verdict}.${JSON.stringify(reasons)}.${summary}`;
       if(!safeEqual(hmac(config.reaSecret,payload), signature??"")) throw unauthorized("署名が不正です");
+      // 許可値以外は400で断ち、結果も状態も一切変更しない（審査が終わらない状態を作らない）
+      if(!["approved","rejected","needs_review"].includes(verdict)) throw badRequest(`許可されていない審査結果です: ${verdict}`);
       const job=[...store.tables.reviewJobs.values()].find(j=>j.publicId===reviewId); if(!job) throw notFound("審査が見つかりません");
       if([...store.tables.reviewResults.values()].some(r=>r.jobId===job.id)) return { alreadyProcessed:true }; // 冪等
       const result={id:store.nextId(),...store.base(),jobId:job.id,verdict,reasons,summary,modelVersion:"rea-mock-1"};
@@ -33,7 +35,7 @@ export function createReviewService(store, auth, assets, rea){
       else if(verdict==="rejected" && p.status==="in_review") assets.transition(p,"rejected");
       // needs_review の場合は in_review のまま運営確認へ
       store.audit(null,"review.callback","product",p.id,{verdict}); return { alreadyProcessed:false, assetStatus:p.status }; },
-    sign:(reviewId,verdict)=>hmac(config.reaSecret,`${reviewId}.${verdict}`),
+    sign:(reviewId,verdict,reasons=[],summary="")=>hmac(config.reaSecret,`${reviewId}.${verdict}.${JSON.stringify(reasons)}.${summary}`),
     checkTimeouts(now=Date.now()){ const stuck=[];
       for(const job of store.tables.reviewJobs.values()){
         if((job.status==="queued"||job.status==="running") && now-job.submittedAt>config.reviewTimeoutMs){
