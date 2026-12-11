@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "myula-ai-store Screen Flow",
+    "output": "screen-flow.html",
+    "animation": "trace",
+    "quality_profile": "standard"
+  },
+  "lanes": [
+    {
+      "id": "browse",
+      "label": "Browse / SCR-T01-T04"
+    },
+    {
+      "id": "buy",
+      "label": "Buy / SCR-T07-T09"
+    },
+    {
+      "id": "sell",
+      "label": "Sell + REA Review / SCR-T05-T06"
+    },
+    {
+      "id": "account",
+      "label": "Account + Admin / SCR-T10-T12"
+    }
+  ],
+  "phases": [
+    {
+      "id": "discover",
+      "label": "Discover",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "transact",
+      "label": "List / Review / Buy",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "manage",
+      "label": "Manage",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "home",
+    "asset_list",
+    "asset_detail",
+    "checkout",
+    "download",
+    "mypage"
+  ],
+  "nodes": [
+    {
+      "id": "home",
+      "lane": "browse",
+      "col": 0,
+      "type": "frontend",
+      "label": "Top",
+      "sublabel": "T01",
+      "width": 56
+    },
+    {
+      "id": "asset_list",
+      "lane": "browse",
+      "col": 1,
+      "type": "frontend",
+      "label": "List",
+      "sublabel": "T02",
+      "width": 48
+    },
+    {
+      "id": "genre",
+      "lane": "browse",
+      "col": 5,
+      "type": "frontend",
+      "label": "Genres",
+      "sublabel": "T03",
+      "width": 56
+    },
+    {
+      "id": "asset_detail",
+      "lane": "browse",
+      "col": 2,
+      "type": "frontend",
+      "label": "Detail",
+      "sublabel": "T04",
+      "width": 56
+    },
+    {
+      "id": "listing_form",
+      "lane": "sell",
+      "col": 2,
+      "type": "frontend",
+      "label": "Listing",
+      "sublabel": "T05",
+      "width": 56
+    },
+    {
+      "id": "rea_review",
+      "lane": "sell",
+      "col": 3,
+      "type": "security",
+      "label": "REA",
+      "sublabel": "T06",
+      "tag": "gate",
+      "width": 56
+    },
+    {
+      "id": "checkout",
+      "lane": "buy",
+      "col": 3,
+      "type": "backend",
+      "label": "Pay",
+      "sublabel": "T07",
+      "width": 40
+    },
+    {
+      "id": "download",
+      "lane": "buy",
+      "col": 4,
+      "type": "cloud",
+      "label": "DL",
+      "sublabel": "T09",
+      "width": 40
+    },
+    {
+      "id": "mypage",
+      "lane": "account",
+      "col": 4,
+      "type": "frontend",
+      "label": "MyPage",
+      "sublabel": "T10",
+      "width": 56
+    },
+    {
+      "id": "auth_guard",
+      "lane": "account",
+      "col": 0,
+      "type": "security",
+      "label": "Auth",
+      "sublabel": "T11",
+      "tag": "required",
+      "width": 56
+    },
+    {
+      "id": "admin_review",
+      "lane": "account",
+      "col": 5,
+      "type": "security",
+      "label": "Admin",
+      "sublabel": "T12",
+      "width": 56
+    }
+  ],
+  "edges": [
+    {
+      "from": "home",
+      "to": "asset_list"
+    },
+    {
+      "from": "asset_list",
+      "to": "asset_detail"
+    },
+    {
+      "from": "asset_detail",
+      "to": "checkout",
+      "label": "buy",
+      "variant": "emphasis"
+    },
+    {
+      "from": "listing_form",
+      "to": "rea_review",
+      "label": "submit",
+      "variant": "emphasis"
+    },
+    {
+      "from": "rea_review",
+      "to": "admin_review",
+      "variant": "security"
+    },
+    {
+      "from": "checkout",
+      "to": "download",
+      "label": "paid",
+      "variant": "emphasis"
+    },
+    {
+      "from": "download",
+      "to": "mypage"
+    },
+    {
+      "from": "mypage",
+      "to": "listing_form",
+      "label": "manage listings",
+      "variant": "dashed",
+      "role": "return",
+      "route": "return-left"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Main Flow",
+      "items": [
+        "Top -> List -> Detail -> Checkout -> Download -> My Page",
+        "Listing -> REA review -> publish only when approved"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "User-Defined Genres",
+      "items": [
+        "Genres are added/decided by users (SCR-T03)",
+        "Approval requirement for new genres is UNC-04, undecided"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Stop Conditions",
+      "items": [
+        "REA rejection/failure never publishes the asset",
+        "Payment failure never grants download rights",
+        "Auth guard blocks listing/purchase actions when signed out"
+      ]
+    }
+  ]
+}
